@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тетрадь тренера</title>
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -131,7 +131,7 @@ main{overflow:hidden;display:flex;flex-direction:column;background:var(--pan)}
 .ed td,.ed th{border:1px solid var(--line);padding:5px 10px;min-width:60px;vertical-align:top}
 .ed th{background:var(--bg);text-align:left;font-weight:600}
 .ed img{max-width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:inline-block;vertical-align:top;margin:6px 8px 6px 0}
-.ed a{color:var(--acc)}
+.ed a{color:light-dark(#1a66d6,#5aa2ff);text-decoration:underline;text-underline-offset:2px}
 .ed mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .ed mark.g{background:var(--mg)}.ed mark.r{background:var(--mr)}.ed mark.b{background:var(--mb)}.ed mark.v{background:var(--mv)}
 .ed hr{border:0;border-top:1px solid var(--line);margin:18px 0}
@@ -329,6 +329,34 @@ main{overflow:hidden;display:flex;flex-direction:column;background:var(--pan)}
 .xp.dk a{color:#ff9a57}.xp.dk .call{background:#3a2416}.xp.dk .call.w{background:#4a1c18}.xp.dk .call.g{background:#163d25}
 .xp.dk details,.xp.dk hr,.xp.dk .ft{border-color:#2c303a}
 </style>
+<style>
+#ann{position:fixed;inset:0;z-index:65;background:#0b0c0e;display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);color:#e9e8e4;font-size:13.5px}
+#ann[hidden]{display:none}
+.antop{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#17181c;border-bottom:1px solid #2a2b31}
+.antop b{font-weight:600;margin-right:4px}
+.anside{grid-row:2/4;overflow-y:auto;background:#141519;border-right:1px solid #2a2b31;padding:8px}
+.anside h5{margin:12px 6px 4px;font-size:11px;font-weight:600;color:#8f8e89;text-transform:none}
+.anside button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#e9e8e4;border-radius:8px;padding:7px 8px;text-align:left;min-height:36px}
+.anside button:hover{background:#24262d}.anside button.on{background:#ff7a2a;color:#fff}
+.anside button svg{width:20px;height:20px;flex:none}
+.anside kbd{margin-left:auto;font:11px "Golos Text";opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.angrp{display:flex;align-items:center;gap:2px;background:#202127;border:1px solid #2e3037;border-radius:10px;padding:3px}
+.angrp button{border:0;background:none;color:#e9e8e4;border-radius:7px;min-width:34px;height:34px;padding:0 9px;display:inline-flex;align-items:center;gap:6px}
+.angrp button:hover{background:#2c2e35}.angrp button.on{background:#ff7a2a;color:#fff}
+.angrp button svg{width:18px;height:18px}
+.angrp span{color:#8f8e89;font-size:12px;padding:0 6px}
+.ancol{width:24px!important;min-width:24px!important;height:24px!important;border-radius:50%!important;margin:3px;padding:0!important;border:1px solid #555!important}
+.ancol.on{outline:2px solid #fff;outline-offset:2px}
+.antop .sp{flex:1}
+.anbtn{border:1px solid #3a3c44;background:#202127;color:#e9e8e4;border-radius:9px;min-height:38px;padding:0 14px;font-weight:600}
+.anbtn.p{background:#ff7a2a;border-color:#ff7a2a;color:#fff}
+.anhint{grid-column:2;color:#9b9a95;font-size:12.5px;padding:6px 14px;background:#111216;border-bottom:1px solid #2a2b31}
+.anwrap{grid-column:2;overflow:auto;padding:18px;display:flex}
+#anc{margin:auto;box-shadow:0 10px 40px rgba(0,0,0,.6);touch-action:none;background:#fff;flex:none}
+#antext{position:fixed;z-index:66;min-width:140px;max-width:420px;border:2px dashed #ff7a2a;background:rgba(0,0,0,.55);color:#fff;font:600 17px "Golos Text",sans-serif;padding:5px 7px;outline:none;white-space:pre-wrap}
+@media(max-width:760px){#ann{grid-template-columns:minmax(0,1fr)}.anside{grid-row:auto;display:flex;flex-wrap:wrap;gap:2px;border-right:0;border-bottom:1px solid #2a2b31}.anside h5{display:none}.anside button{width:auto}.anside kbd{display:none}.anhint,.anwrap{grid-column:1}}
+</style>
+<div id="ann" hidden></div>
 <div id="modal" hidden></div>
 <div id="lb" hidden><img alt=""></div>
 <div id="toast" hidden></div>
@@ -569,7 +597,7 @@ const TB=[['История',[['undo','undo','Отменить (Ctrl+Z)'],['redo'
  ['Абзац',[['style','Стиль','Стиль абзаца: заголовки, цитата, код',1],['align','al','Выравнивание',1]]],
  ['Текст',[['size','Размер','Размер текста',1],['b','<b>Ж</b>','Жирный (Ctrl+B)'],['i','<i>К</i>','Курсив (Ctrl+I)'],['u','<u>Ч</u>','Подчёркнутый (Ctrl+U)'],['s','<s>З</s>','Зачёркнутый (Ctrl+Shift+X)'],['color','color','Цвет текста',1],['mark','mark','Маркер',1],['sup','x²','Надстрочный'],['sub','x₂','Подстрочный'],['code','code','Код в строке']]],
  ['Списки',[['ul','ul','Маркированный список'],['ol','ol','Нумерованный список'],['chk','chk','Чек-лист'],['out','out','Уменьшить отступ (Shift+Tab)'],['ind','ind','Увеличить отступ (Tab)']]],
- ['Вставка',[['a','link','Ссылка (Ctrl+K)'],['tbl','tbl','Таблица и действия с ней',1],['img','img','Картинка'],['hr','hr','Разделитель'],['tog','tog','Сворачиваемый раздел'],['call','call','Выноска',1],['ts','clock','Вставить текущее время']]],
+ ['Вставка',[['a','link','Ссылка (Ctrl+K)'],['tbl','tbl','Таблица и действия с ней',1],['img','img','Картинка и разметка скрина',1],['hr','hr','Разделитель'],['tog','tog','Сворачиваемый раздел'],['call','call','Выноска',1],['ts','clock','Вставить текущее время']]],
  ['Ещё',[['clr','clr','Очистить форматирование'],['help','?','Подсказки и горячие клавиши']]]];
 function renderEditor(){
  const M=$('#main');const n=S.note&&S.items.get(S.note);
@@ -596,7 +624,7 @@ function renderEditor(){
  M.querySelector('#eBack').onclick=()=>go(S.nb&&S.nb!=='all'&&S.nb!=='pin'?'nb-'+S.nb:(S.nb||'all'));
  M.querySelector('#tb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
  M.querySelector('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)cmd(b.dataset.c,b)});
- ed.addEventListener('click',edClick);
+ ed.addEventListener('click',edClick);ed.addEventListener('dblclick',e=>{const im=e.target.closest('img');if(im){e.preventDefault();closeMenu();annotateImg(im)}});
  ed.addEventListener('paste',onPaste);
  ed.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?.files||[])].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();placeCaret(e);uploadImgs(fs)}});
  ed.addEventListener('keydown',edKey);
@@ -686,7 +714,7 @@ function cmd(c,btn){
   case'call':menu(btn,[['Выноска: идея / важно',()=>callout('')],['Выноска: ошибка / лик',()=>callout('w')],['Выноска: правильно / норма',()=>callout('g')]]);return;
   case'tbl':if(curCell())tableMenu(btn);else tableDialog();return;
   case'a':linkInsert();return;
-  case'img':if(!S.assets){toast('Картинки может добавлять только владелец страницы');return}$('#fimg').click();return;
+  case'img':if(!S.assets){toast('Картинки может добавлять только владелец страницы');return}menu(btn,[['Вставить картинку',()=>$('#fimg').click()],['Вставить скрин и сразу разметить',annotateFile],['Подсказка: двойной клик по скрину — разметка',()=>{}]]);return;
   case'ts':{const d=new Date();ex('insertText',pad(d.getHours())+':'+pad(d.getMinutes())+' — ');break}
   case'clr':css(false);ex('removeFormat');ex('unlink');break;
   case'help':helpDialog();return;
@@ -720,7 +748,7 @@ function tblOp(op){
 function edClick(e){
  const li=e.target.closest('ul.chk>li');
  if(li&&e.target===li){const r=li.getBoundingClientRect();if(e.clientX-r.left<26){li.classList.toggle('on');queueSave();return}}
- const img=e.target.closest('img');if(img){const lb=$('#lb');lb.querySelector('img').src=img.src;lb.hidden=false;return}
+ const img=e.target.closest('img');if(img){menu(img,[['Разметить: стрелки, рамки, текст',()=>annotateImg(img)],['Открыть крупно',()=>{const lb=$('#lb');lb.querySelector('img').src=img.src;lb.hidden=false}],['Удалить картинку',()=>{img.remove();queueSave()},1]]);return}
  const a=e.target.closest('a[href]');if(a){menu(a,null,m=>{const o=document.createElement('a');o.href=a.getAttribute('href');o.target='_blank';o.rel='noopener';o.textContent='Открыть ссылку ↗';m.appendChild(o);const u=document.createElement('button');u.textContent='Убрать ссылку';u.onclick=()=>{closeMenu();a.replaceWith(...a.childNodes);queueSave()};m.appendChild(u)})}
 }
 function edKey(e){
@@ -739,7 +767,7 @@ function edKey(e){
   if(map[t]&&blkEl&&blkEl.textContent.startsWith(t)&&(blkEl.tagName!=='LI'||t==='[]')){e.preventDefault();n.textContent=n.textContent.slice(t.length);const r=document.createRange();r.setStart(n,0);r.collapse(true);s.removeAllRanges();s.addRange(r);S.range=r.cloneRange();const v=map[t];if(v==='q')blk('blockquote');else if(v==='pre')blk('pre');else if(/^h\d$/.test(v))blk(v);else cmd(v)}
  }
 }
-function helpDialog(){modal('<h2>Подсказки</h2><div class="kbd"><b>Ctrl+B / I / U</b><span>жирный, курсив, подчёркнутый</span><b>Ctrl+Shift+X</b><span>зачёркнутый</span><b>Ctrl+Alt+1/2/3</b><span>заголовки, Ctrl+Alt+0 — обычный текст</span><b>Ctrl+Shift+L/E/R/J</b><span>выравнивание: лево, центр, право, ширина</span><b>Ctrl+K</b><span>ссылка (в тексте) или поиск (вне редактора)</span><b>Ctrl+S</b><span>сохранить сразу</span><b>Tab / Shift+Tab</b><span>отступ в списке, переход по ячейкам таблицы (в последней — новая строка)</span><b># ## ###</b><span>+ пробел в начале строки — заголовки</span><b>- или *</b><span>+ пробел — список, «1.» — нумерованный</span><b>[]</b><span>+ пробел — чек-лист; клик по квадрату отмечает пункт</span><b>&gt;</b><span>+ пробел — цитата, ``` — код, --- — разделитель</span><b>Ctrl+V</b><span>скриншоты и таблицы (H2N, HRC, Excel) вставляются с цветами</span></div><div class="mact"><span class="sp"></span><button class="btn p" data-x>Понятно</button></div>',m=>{m.querySelector('[data-x]').onclick=closeModal})}
+function helpDialog(){modal('<h2>Подсказки</h2><div class="kbd"><b>Ctrl+B / I / U</b><span>жирный, курсив, подчёркнутый</span><b>Ctrl+Shift+X</b><span>зачёркнутый</span><b>Ctrl+Alt+1/2/3</b><span>заголовки, Ctrl+Alt+0 — обычный текст</span><b>Ctrl+Shift+L/E/R/J</b><span>выравнивание: лево, центр, право, ширина</span><b>Ctrl+K</b><span>ссылка (в тексте) или поиск (вне редактора)</span><b>Ctrl+S</b><span>сохранить сразу</span><b>Tab / Shift+Tab</b><span>отступ в списке, переход по ячейкам таблицы (в последней — новая строка)</span><b># ## ###</b><span>+ пробел в начале строки — заголовки</span><b>- или *</b><span>+ пробел — список, «1.» — нумерованный</span><b>[]</b><span>+ пробел — чек-лист; клик по квадрату отмечает пункт</span><b>&gt;</b><span>+ пробел — цитата, ``` — код, --- — разделитель</span><b>Ctrl+V</b><span>скриншоты и таблицы (H2N, HRC, Excel) вставляются с цветами</span><b>Двойной клик по скрину</b><span>редактор разметки: стрелки, выноски, рамки, номера, маркер, размытие, обрезка</span></div><div class="mact"><span class="sp"></span><button class="btn p" data-x>Понятно</button></div>',m=>{m.querySelector('[data-x]').onclick=closeModal})}
 function linkInsert(){
  const s=getSelection();const r=S.range?S.range.cloneRange():null;const txt=r?r.toString():'';
  modal('<h2>Ссылка</h2><label class="fld">Адрес<input id="lu" placeholder="https://exploitlab.pro/…" autofocus></label><label class="fld">Текст<input id="lt2"></label><div class="mact"><span class="sp"></span><button class="btn" data-x>Отмена</button><button class="btn p" data-ok>Вставить</button></div>',m=>{
@@ -775,6 +803,138 @@ async function uploadImgs(fs){
  }
 }
 $('#lb').onclick=()=>{$('#lb').hidden=true};
+
+
+/* ---------- редактор скриншотов ---------- */
+const AN={};
+const ANI={sel:'<path d="M5 3l14 8-6 1.5L10 19z"/>',arrow:'<path d="M5 19 19 5M9 5h10v10"/>',line:'<path d="M4 20 20 4"/>',callout:'<path d="M4 5h16v10h-8l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',num:'<circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/>',rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',ell:'<ellipse cx="12" cy="12" rx="8" ry="6"/>',hl:'<rect x="3" y="8" width="18" height="8" fill="currentColor" opacity=".35" stroke="none"/><path d="M3 8h18v8H3z"/>',blur:'<path d="M4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8zM16 8h4v4h-4zM4 12h4v4H4zM12 12h4v4h-4zM8 16h4v4H8zM16 16h4v4h-4z"/>',pen:'<path d="M4 20c4-1 5-6 9-9s6-1 7-4"/>',text:'<path d="M5 6h14M12 6v13"/>',crop:'<path d="M6 2v16h16M2 6h16v16"/>'};
+const ANG=[['Выбор',[['sel','Выбрать и двигать','V']]],['Указатели',[['arrow','Стрелка','A'],['line','Линия','L'],['callout','Выноска с текстом','K'],['num','Номер 1, 2, 3…','N']]],['Фигуры',[['rect','Рамка','R'],['ell','Овал','O']]],['Выделение',[['hl','Маркер','H'],['blur','Скрыть (размытие)','B']]],['Рисование',[['pen','Карандаш','P'],['text','Текст','T']]],['Кадр',[['crop','Обрезать','C']]]];
+const ANT=ANG.flatMap(g=>g[1]);
+const ANC=['#ff2d2d','#ff7a1a','#ffd21f','#22c55e','#2f7de1','#a855f7','#ffffff','#111111'];
+const ANH={sel:'Нажмите на пометку, чтобы выбрать: тяните — переместить, Delete — удалить, цвет и толщина меняются у выбранной',arrow:'Тяните от начала к острию стрелки',line:'Проведите линию',callout:'Нажмите на проблемное место и тяните туда, где должна быть подпись, затем напишите текст и нажмите Enter',num:'Нажимайте по местам — поставятся номера 1, 2, 3…',rect:'Обведите место рамкой',ell:'Обведите место овалом',hl:'Выделите область полупрозрачным маркером',blur:'Выделите то, что нужно скрыть: ники, суммы',pen:'Рисуйте от руки',text:'Нажмите, где нужна подпись, напишите текст и нажмите Enter (Shift+Enter — новая строка)',crop:'Выделите область, которую оставить, — остальное обрежется при сохранении'};
+function annotateOpen(src,onSave){const im=new Image();im.onload=()=>annStart(im,onSave);im.onerror=()=>toast('Не удалось открыть картинку');im.src=src}
+function annStart(im,onSave){
+ Object.assign(AN,{im,onSave,objs:[],hist:[],fut:[],tool:ls.get('antool')||'arrow',col:ls.get('ancol')||'#ff2d2d',sz:+(ls.get('ansz')||2),fill:ls.get('anfill')==='1',cur:null,sel:-1,drag:null,zoom:0});
+ const W=im.naturalWidth,H=im.naturalHeight;AN.k=Math.max(1,Math.max(W,H)/900);
+ const el=$('#ann');
+ el.innerHTML='<div class="antop"><b>Разметка скрина</b><div class="angrp"><span>Цвет</span>'+ANC.map(c=>'<button class="ancol" data-c="'+c+'" style="background:'+c+'" title="Цвет" aria-label="Цвет"></button>').join('')+'</div><div class="angrp"><span>Толщина</span><button data-s="1">Тонко</button><button data-s="2">Средне</button><button data-s="3">Толсто</button></div><div class="angrp"><button id="anfill" title="Заливка рамок и овалов">Заливка</button></div><div class="angrp"><button id="anu" title="Отменить (Ctrl+Z)">'+svg('undo')+'</button><button id="anr" title="Повторить (Ctrl+Y)">'+svg('redo')+'</button><button id="andel" title="Удалить выбранную пометку (Delete)">Удалить</button><button id="anx" title="Убрать все пометки">Очистить</button></div><div class="angrp"><span>Масштаб</span><button id="anzo" title="Мельче">−</button><button id="anzf" title="Вписать в окно">Вписать</button><button id="anz1" title="Реальный размер">100%</button><button id="anzi" title="Крупнее">+</button></div><span class="sp"></span><button class="anbtn" id="ancancel">Отмена</button><button class="anbtn p" id="ansave">Сохранить</button></div>'+
+  '<div class="anside">'+ANG.map(([g,ts])=>'<h5>'+g+'</h5>'+ts.map(([k,l,h])=>'<button data-t="'+k+'" title="'+l+' ('+h+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ANI[k]+'</svg>'+l+'<kbd>'+h+'</kbd></button>').join('')).join('')+'</div><div class="anhint" id="anhint"></div><div class="anwrap" id="anwrap"><canvas id="anc"></canvas></div>';
+ const c=$('#anc');c.width=W;c.height=H;AN.c=c;AN.g=c.getContext('2d');
+ el.hidden=false;annFit();annUI();annDraw();
+ const q=s=>el.querySelector(s);
+ q('.anside').onclick=e=>{const b=e.target.closest('[data-t]');if(b){AN.tool=b.dataset.t;ls.set('antool',AN.tool);if(AN.tool!=='sel')AN.sel=-1;annUI();annDraw()}};
+ q('.antop').onclick=e=>{const c2=e.target.closest('[data-c]');if(c2){AN.col=c2.dataset.c;ls.set('ancol',AN.col);annApplySel({c:AN.col});annUI()}const sz=e.target.closest('[data-s]');if(sz){AN.sz=+sz.dataset.s;ls.set('ansz',AN.sz);annApplySel({sz:AN.sz});annUI()}};
+ q('#anfill').onclick=()=>{AN.fill=!AN.fill;ls.set('anfill',AN.fill?'1':'0');annApplySel({fill:AN.fill});annUI()};
+ q('#anu').onclick=annUndo;q('#anr').onclick=annRedo;q('#andel').onclick=annDelSel;
+ q('#anx').onclick=()=>{if(!AN.objs.length)return;annPush();AN.objs=[];AN.sel=-1;annDraw()};
+ q('#anzo').onclick=()=>annZoom(1/1.25);q('#anzi').onclick=()=>annZoom(1.25);q('#anzf').onclick=()=>{annFit()};q('#anz1').onclick=()=>{AN.zoom=1;annApplyZoom()};
+ q('#ancancel').onclick=annClose;q('#ansave').onclick=annSave;
+ c.onpointerdown=annDown;c.onpointermove=annMove;c.onpointerup=annUp;c.onpointercancel=annUp;
+ q('#anwrap').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();annZoom(e.deltaY<0?1.1:1/1.1)}},{passive:false});
+ document.addEventListener('keydown',annKey,true);
+}
+function annFit(){const w=$('#anwrap');const W=w.clientWidth-36,H=w.clientHeight-36;AN.zoom=Math.min(1,W/AN.c.width,H/AN.c.height);annApplyZoom()}
+function annZoom(f){AN.zoom=Math.min(4,Math.max(.1,AN.zoom*f));annApplyZoom()}
+function annApplyZoom(){AN.c.style.width=Math.round(AN.c.width*AN.zoom)+'px';AN.c.style.height=Math.round(AN.c.height*AN.zoom)+'px'}
+function annUI(){const el=$('#ann');el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===AN.tool));el.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===AN.col));el.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===AN.sz));el.querySelector('#anfill').classList.toggle('on',AN.fill);
+ AN.c.style.cursor=AN.tool==='sel'?'default':AN.tool==='text'?'text':'crosshair';
+ $('#anhint').textContent=ANH[AN.tool]+' · Ctrl+Z — отменить · Ctrl+колесо — масштаб'}
+const annLW=sz=>[0,3,5,9][sz]*AN.k;
+function annPush(){AN.hist.push(JSON.stringify(AN.objs));if(AN.hist.length>100)AN.hist.shift();AN.fut=[]}
+function annUndo(){if(!AN.hist.length)return;AN.fut.push(JSON.stringify(AN.objs));AN.objs=JSON.parse(AN.hist.pop());AN.sel=-1;annDraw()}
+function annRedo(){if(!AN.fut.length)return;AN.hist.push(JSON.stringify(AN.objs));AN.objs=JSON.parse(AN.fut.pop());AN.sel=-1;annDraw()}
+function annDelSel(){if(AN.sel<0)return;annPush();AN.objs.splice(AN.sel,1);AN.sel=-1;annDraw()}
+function annApplySel(ch){const o=AN.objs[AN.sel];if(!o)return;annPush();if(ch.c)o.c=ch.c;if(ch.sz){o.w=annLW(ch.sz);if(o.t==='num')o.r=[0,13,17,23][ch.sz]*AN.k;if(o.f)o.f=[0,18,26,38][ch.sz]*AN.k}if('fill'in ch&&(o.t==='rect'||o.t==='ell'))o.fill=ch.fill;annDraw()}
+function annPt(e){const r=AN.c.getBoundingClientRect();return{x:(e.clientX-r.left)*AN.c.width/r.width,y:(e.clientY-r.top)*AN.c.height/r.height}}
+function annBox(o){
+ if(o.t==='num')return[o.x-o.r,o.y-o.r,o.x+o.r,o.y+o.r];
+ if(o.t==='text'){const g=AN.g;g.font='700 '+Math.round(o.f)+'px "Golos Text",Arial,sans-serif';const ls2=String(o.s).split('\n');const w=Math.max(...ls2.map(l=>g.measureText(l).width));return[o.x,o.y,o.x+w,o.y+ls2.length*o.f*1.2]}
+ if(o.t==='pen'){const xs=o.pts.map(p=>p[0]),ys=o.pts.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+ if(o.t==='callout'){const b=annCallBox(o);return[Math.min(b[0],o.x1),Math.min(b[1],o.y1),Math.max(b[2],o.x1),Math.max(b[3],o.y1)]}
+ return[Math.min(o.x1,o.x2),Math.min(o.y1,o.y2),Math.max(o.x1,o.x2),Math.max(o.y1,o.y2)];
+}
+function annHit(p){const pad=8*AN.k;for(let i=AN.objs.length-1;i>=0;i--){const b=annBox(AN.objs[i]);if(p.x>=b[0]-pad&&p.x<=b[2]+pad&&p.y>=b[1]-pad&&p.y<=b[3]+pad)return i}return -1}
+function annMoveObj(o,dx,dy){['x','x1','x2'].forEach(k=>{if(k in o)o[k]+=dx});['y','y1','y2'].forEach(k=>{if(k in o)o[k]+=dy});if(o.pts)o.pts=o.pts.map(([x,y])=>[x+dx,y+dy])}
+function annDown(e){
+ const p=annPt(e);
+ if(AN.tool==='sel'){AN.sel=annHit(p);if(AN.sel>=0){annPush();AN.drag={x:p.x,y:p.y,moved:false};AN.c.setPointerCapture(e.pointerId)}annDraw();return}
+ if(AN.tool==='text'){annText(e,p,null);return}
+ if(AN.tool==='num'){annPush();AN.objs.push({t:'num',x:p.x,y:p.y,n:AN.objs.filter(o=>o.t==='num').reduce((m,o)=>Math.max(m,o.n),0)+1,c:AN.col,r:[0,13,17,23][AN.sz]*AN.k});annDraw();return}
+ AN.c.setPointerCapture(e.pointerId);
+ AN.cur={t:AN.tool,x1:p.x,y1:p.y,x2:p.x,y2:p.y,c:AN.col,w:annLW(AN.sz),fill:AN.fill,pts:[[p.x,p.y]]};
+}
+function annMove(e){const p=annPt(e);
+ if(AN.drag&&AN.sel>=0){const o=AN.objs[AN.sel];annMoveObj(o,p.x-AN.drag.x,p.y-AN.drag.y);AN.drag.x=p.x;AN.drag.y=p.y;AN.drag.moved=true;annDraw();return}
+ if(AN.tool==='sel'&&!AN.drag){AN.c.style.cursor=annHit(p)>=0?'move':'default'}
+ if(!AN.cur)return;AN.cur.x2=p.x;AN.cur.y2=p.y;if(AN.cur.t==='pen')AN.cur.pts.push([p.x,p.y]);annDraw()}
+function annUp(e){
+ if(AN.drag){if(!AN.drag.moved)AN.hist.pop();AN.drag=null;return}
+ const o=AN.cur;if(!o)return;AN.cur=null;
+ const big=Math.hypot(o.x2-o.x1,o.y2-o.y1)>4*AN.k||o.t==='pen'&&o.pts.length>2;
+ if(o.t==='callout'){if(!big){o.x2=o.x1+60*AN.k;o.y2=o.y1-50*AN.k}const r=AN.c.getBoundingClientRect();annText({clientX:r.left+o.x2*r.width/AN.c.width,clientY:r.top+o.y2*r.height/AN.c.height},null,o);annDraw();return}
+ if(big){annPush();if(o.t==='crop')AN.objs=AN.objs.filter(x=>x.t!=='crop');if(o.t!=='pen')delete o.pts;AN.objs.push(o)}
+ annDraw()}
+function annText(e,p,call){
+ const inp=document.createElement('div');inp.id='antext';inp.contentEditable='true';
+ inp.style.left=Math.min(innerWidth-200,e.clientX)+'px';inp.style.top=Math.max(8,e.clientY-14)+'px';document.body.appendChild(inp);setTimeout(()=>inp.focus(),0);
+ if(call){AN.pend=call;annDraw()}
+ let fin=false;const done=()=>{if(fin)return;fin=true;const t=inp.innerText.replace(/\n+$/,'').trim();inp.remove();AN.pend=null;
+  if(t){annPush();const f=[0,18,26,38][AN.sz]*AN.k;if(call)AN.objs.push({...call,s:t,f,pts:undefined});else AN.objs.push({t:'text',x:p.x,y:p.y,s:t,c:AN.col,f})}annDraw()};
+ inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();done()}if(ev.key==='Escape'){fin=true;inp.remove();AN.pend=null;annDraw()}};
+ inp.onblur=done;
+}
+function annCallBox(o){const g=AN.g;const f=o.f||[0,18,26,38][AN.sz]*AN.k;g.font='700 '+Math.round(f)+'px "Golos Text",Arial,sans-serif';const ls2=String(o.s||' ').split('\n');const w=Math.max(40*AN.k,...ls2.map(l=>g.measureText(l).width));const pd=f*.55,h=ls2.length*f*1.2;return[o.x2-pd,o.y2-pd,o.x2+w+pd,o.y2+h+pd,f,ls2]}
+const annInk=c=>c==='#ffffff'||c==='#ffd21f'||c==='#22c55e'?'#111':'#fff';
+function annDrawObj(g,o,crop){
+ g.save();g.strokeStyle=o.c;g.fillStyle=o.c;g.lineWidth=o.w;g.lineCap='round';g.lineJoin='round';
+ const x=Math.min(o.x1,o.x2),y=Math.min(o.y1,o.y2),w=Math.abs(o.x2-o.x1),h=Math.abs(o.y2-o.y1);
+ const shadow=()=>{g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=(o.w||6)*1.2};
+ const head=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.max(o.w*4.5,14*AN.k);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*L*.8,y2-Math.sin(a)*L*.8);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-L*Math.cos(a-0.45),y2-L*Math.sin(a-0.45));g.lineTo(x2-L*Math.cos(a+0.45),y2-L*Math.sin(a+0.45));g.closePath();g.fill()};
+ if(o.t==='arrow'){shadow();head(o.x1,o.y1,o.x2,o.y2)}
+ else if(o.t==='rect'){shadow();if(o.fill){g.globalAlpha=.85;g.fillRect(x,y,w,h);g.globalAlpha=1}g.strokeRect(x,y,w,h)}
+ else if(o.t==='ell'){shadow();g.beginPath();g.ellipse(x+w/2,y+h/2,w/2||1,h/2||1,0,0,Math.PI*2);if(o.fill){g.globalAlpha=.85;g.fill();g.globalAlpha=1}g.stroke()}
+ else if(o.t==='line'){shadow();g.beginPath();g.moveTo(o.x1,o.y1);g.lineTo(o.x2,o.y2);g.stroke()}
+ else if(o.t==='hl'){g.globalAlpha=.32;g.fillRect(x,y,w,h)}
+ else if(o.t==='pen'){shadow();g.beginPath();o.pts.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.stroke()}
+ else if(o.t==='num'){shadow();g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.fill();g.shadowBlur=0;g.fillStyle=annInk(o.c);g.font='700 '+Math.round(o.r*1.15)+'px "Golos Text",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(o.n),o.x,o.y+o.r*.05)}
+ else if(o.t==='text'){g.font='700 '+Math.round(o.f)+'px "Golos Text",Arial,sans-serif';g.textBaseline='top';g.lineWidth=Math.max(3,o.f/6);g.strokeStyle=o.c==='#111111'?'#fff':'rgba(0,0,0,.85)';String(o.s).split('\n').forEach((ln,i)=>{g.strokeText(ln,o.x,o.y+i*o.f*1.2);g.fillText(ln,o.x,o.y+i*o.f*1.2)})}
+ else if(o.t==='callout'){const[bx1,by1,bx2,by2,f,ls2]=annCallBox(o);const cx=Math.max(bx1,Math.min(bx2,o.x1)),cy=Math.max(by1,Math.min(by2,o.y1));shadow();g.lineWidth=Math.max(2*AN.k,o.w*.7);head(cx===o.x1&&cy===o.y1?(bx1+bx2)/2:(bx1+bx2)/2,(by1+by2)/2,o.x1,o.y1);
+  const r=f*.4;g.beginPath();g.moveTo(bx1+r,by1);g.arcTo(bx2,by1,bx2,by2,r);g.arcTo(bx2,by2,bx1,by2,r);g.arcTo(bx1,by2,bx1,by1,r);g.arcTo(bx1,by1,bx2,by1,r);g.closePath();g.fill();
+  if(o.s){g.shadowBlur=0;g.fillStyle=annInk(o.c);g.font='700 '+Math.round(f)+'px "Golos Text",Arial,sans-serif';g.textBaseline='top';ls2.forEach((ln,i)=>g.fillText(ln,o.x2,o.y2+i*f*1.2))}}
+ else if(o.t==='blur'&&w>1&&h>1){const s=Math.max(6,Math.round(Math.max(w,h)/14));const t=document.createElement('canvas');t.width=Math.max(1,Math.round(w/s));t.height=Math.max(1,Math.round(h/s));t.getContext('2d').drawImage(AN.im,x,y,w,h,0,0,t.width,t.height);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,t.width,t.height,x,y,w,h)}
+ else if(o.t==='crop'&&!crop){g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.rect(0,0,AN.c.width,AN.c.height);g.rect(x,y,w,h);g.fill('evenodd');g.strokeStyle='#fff';g.lineWidth=2*AN.k;g.setLineDash([8*AN.k,6*AN.k]);g.strokeRect(x,y,w,h)}
+ g.restore();
+}
+function annDraw(forExport){const g=AN.g;g.clearRect(0,0,AN.c.width,AN.c.height);g.drawImage(AN.im,0,0);
+ const list=AN.objs.concat(AN.cur&&AN.cur.t!=='callout'?[AN.cur]:[]).concat(AN.pend?[{...AN.pend,s:''}]:[]).concat(AN.cur&&AN.cur.t==='callout'?[{...AN.cur,s:''}]:[]);
+ list.filter(o=>o.t==='blur').forEach(o=>annDrawObj(g,o));list.filter(o=>o.t!=='blur'&&o.t!=='crop').forEach(o=>annDrawObj(g,o));if(!forExport)list.filter(o=>o.t==='crop').forEach(o=>annDrawObj(g,o));
+ if(!forExport&&AN.sel>=0&&AN.objs[AN.sel]){const b=annBox(AN.objs[AN.sel]),pd=6*AN.k;g.save();g.strokeStyle='#2f7de1';g.lineWidth=2*AN.k;g.setLineDash([6*AN.k,4*AN.k]);g.strokeRect(b[0]-pd,b[1]-pd,b[2]-b[0]+pd*2,b[3]-b[1]+pd*2);g.restore()}}
+function annKey(e){if($('#ann').hidden)return;if(e.target&&e.target.id==='antext')return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&(k==='z'||k==='я')){e.preventDefault();e.stopPropagation();e.shiftKey?annRedo():annUndo();return}
+ if(mod&&(k==='y'||k==='н')){e.preventDefault();e.stopPropagation();annRedo();return}
+ if(mod&&(k==='s'||k==='ы')){e.preventDefault();e.stopPropagation();annSave();return}
+ if(e.key==='Delete'||e.key==='Backspace'){if(AN.sel>=0){e.preventDefault();annDelSel()}return}
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(AN.sel>=0){AN.sel=-1;annDraw()}else annClose();return}
+ const RU={'м':'v','ф':'a','д':'l','л':'k','т':'n','к':'r','щ':'o','р':'h','и':'b','з':'p','е':'t','с':'c'};
+ if(!mod&&!e.altKey){const kk=RU[k]||k;const t=ANT.find(x=>x[2].toLowerCase()===kk);if(t){AN.tool=t[0];ls.set('antool',AN.tool);if(AN.tool!=='sel')AN.sel=-1;annUI();annDraw();e.preventDefault()}}}
+function annClose(){$('#ann').hidden=true;$('#ann').innerHTML='';document.removeEventListener('keydown',annKey,true);const t=$('#antext');if(t)t.remove()}
+async function annSave(){
+ if(!AN.objs.length){annClose();return}
+ AN.sel=-1;annDraw(true);let out=AN.c;const cr=AN.objs.filter(o=>o.t==='crop').pop();
+ if(cr){const x=Math.max(0,Math.min(cr.x1,cr.x2)),y=Math.max(0,Math.min(cr.y1,cr.y2)),w=Math.min(AN.c.width-x,Math.abs(cr.x2-cr.x1)),h=Math.min(AN.c.height-y,Math.abs(cr.y2-cr.y1));out=document.createElement('canvas');out.width=Math.round(w);out.height=Math.round(h);out.getContext('2d').drawImage(AN.c,x,y,w,h,0,0,out.width,out.height)}
+ const blob=await new Promise(r=>out.toBlob(r,'image/png'));const btn=$('#ansave');if(btn){btn.disabled=true;btn.textContent='Сохраняю…'}
+ try{const res=await S.assets.upload(blob,{type:'image/png'});const cb=AN.onSave;annClose();cb(res.id)}
+ catch(e){if(btn){btn.disabled=false;btn.textContent='Сохранить'}annDraw();toast(e&&e.code==='quota_or_state'?'Место для картинок закончилось':'Не удалось сохранить картинку')}
+}
+function annotateImg(img){
+ if(!S.assets){toast('Редактировать картинки может только владелец страницы');return}
+ annotateOpen(img.src,id=>{if(!img.isConnected){toast('Заметка закрыта — пометки не применились');return}img.setAttribute('src','/_blob/'+id);queueSave();toast('Пометки сохранены. Старый вариант — в «История версий»')});
+}
+function annotateFile(){
+ if(!S.assets){toast('Картинки может добавлять только владелец страницы');return}
+ const r=S.range?S.range.cloneRange():null;const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/gif,image/webp';
+ f.onchange=()=>{const file=f.files[0];if(!file)return;const u=URL.createObjectURL(file);annotateOpen(u,id=>{URL.revokeObjectURL(u);const ed=$('#ed');if(!ed)return;ed.focus();if(r){const s=getSelection();s.removeAllRanges();s.addRange(r)}ex('insertHTML','<img alt="" src="/_blob/'+esc(id)+'">');queueSave()})};f.click();
+}
 
 /* ---------- export: HTML / PDF / DOCX ---------- */
 const LIBS=window.__ttLibs||{pdf:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',zip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'};
@@ -1221,6 +1381,7 @@ async function setupDesktop(){
  if(st==='prompt'){box.innerHTML='<button class="appbtn" id="remOn"><span>Включить напоминания<small>За 10 минут до тренировки</small></span></button>';$('#remOn').onclick=async()=>{try{await d.permissions.request(['notifications'])}catch(_){}setupDesktop()}}
  else if(st==='denied'){box.innerHTML='<button class="appbtn" id="remOn"><span>Напоминания выключены<small>Нажмите, чтобы разрешить</small></span></button>';$('#remOn').onclick=async()=>{try{await d.permissions.manage()}catch(_){}setupDesktop()}}
  if(st==='granted'&&!S.remT){S.remT=setInterval(remTick,30000);setTimeout(remTick,3000)}
+ if(d.childProcess&&!window.__ttStandalone){const b=document.createElement('button');b.className='appbtn';b.innerHTML='<span>Обновление для друзей<small>Опубликовать программу на GitHub</small></span>';b.onclick=pubDialog;box.appendChild(b);setTimeout(pubAuto,15000)}
  updBadge();
 }
 function updBadge(){const d=S.desk;if(!d||!d.app)return;const td=today();const n=all('task').filter(t=>!t.done&&t.due&&t.due<=td).length;d.app.dock.setBadge(n?String(n):'').catch(()=>{})}
@@ -1234,9 +1395,9 @@ const MNOM=['Январь','Февраль','Март','Апрель','Май','
 function sgTabs(){const d=new Date();const a=[];for(let k=0;k<2;k++){const x=new Date(d.getFullYear(),d.getMonth()+k,1);a.push({name:MNOM[x.getMonth()]+' '+x.getFullYear(),m:x.getMonth(),y:x.getFullYear()})}return a}
 function csvRows(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function sgRead(id,tab){
- if(window.__ttHttp){const t=await window.__ttHttp('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=0&range=A1:J40&sheet='+encodeURIComponent(tab));return csvRows(t)}
+ if(window.__ttHttp){const t=await window.__ttHttp('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=0&range=A1:P60&sheet='+encodeURIComponent(tab));return csvRows(t)}
  const mcp=await window.claude.use('mcp');if(!mcp)throw{code:'no_mcp'};
- const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:id,range:"'"+tab+"'!A1:J40"},{cache:false});
+ const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:id,range:"'"+tab+"'!A1:P60"},{cache:false});
  const p=r.payload;return(p&&p.values)||[];
 }
 function sgOffset(y,m,d){return -new Date(y,m,d,12).getTimezoneOffset()/60}
@@ -1261,6 +1422,29 @@ function sgParse(rows,tab,cfg){
    out.push({key:(tab.name+'|'+grp+'|'+n).toLowerCase(),grp,n,date,start,end,raw:dv+(tv?' '+tv:''),players:roster[grp.toLowerCase()]||[]});
    break}
  }
+ // блок «Даты занятые для записи»
+ const conv=(h,mi,msk,y,mo,dd)=>{if(msk)h+=Math.round(sgOffset(y,mo,dd)-3);return h>=0&&h<24?pad(h)+':'+pad(mi||0):''};
+ const addMin=(t,m)=>{if(!t)return'';const[h,mi]=t.split(':').map(Number);const x=h*60+mi+m;return x<24*60?pad(Math.floor(x/60))+':'+pad(x%60):''};
+ const WDW=[/понед/i,/вторн/i,/сред/i,/четв/i,/пятн/i,/субб/i,/воскр/i];
+ const last=new Date(tab.y,tab.m+1,0).getDate();
+ for(let r=0;r<rows.length;r++)for(let c=9;c<16;c++){
+  if(!/занят/i.test(cell(r,c)))continue;
+  for(let k=r+1;k<Math.min(rows.length,r+30);k++){
+   const line=[0,1,2,3].map(j=>cell(k,c+j)).filter(Boolean);if(!line.length)continue;
+   const txt=line.join(' ');
+   const wdi=WDW.findIndex(re=>re.test(txt));
+   if(/кажд/i.test(txt)&&wdi>=0){const tm=txt.match(/с\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:до|-|–)\s*(\d{1,2})(?:[:.](\d{2}))?/i);const msk=/мск|msk/i.test(txt)||cfg.tz==='msk';
+    const st=tm?conv(+tm[1],tm[2]?+tm[2]:0,msk,tab.y,tab.m,1):'',en=tm?conv(+tm[3],tm[4]?+tm[4]:0,msk,tab.y,tab.m,1):'';
+    out.push({key:(tab.name+'|busy|weekly|'+wdi).toLowerCase(),busy:true,title:'Занято — '+['каждый понедельник','каждый вторник','каждая среда','каждый четверг','каждая пятница','каждая суббота','каждое воскресенье'][wdi],date:tab.y+'-'+pad(tab.m+1)+'-01',until:tab.y+'-'+pad(tab.m+1)+'-'+pad(last),rep:true,days:[wdi],start:st,end:en||addMin(st,120),raw:txt});continue}
+   const dm=cell(k,c).match(/^(\d{1,2})\s*[.,\/]\s*(\d{1,2})(?:\s*[.,\/]\s*(\d{2,4}))?/);if(!dm)continue;
+   let y=dm[3]?+dm[3]:tab.y;if(y<100)y+=2000;const mo=+dm[2]-1,dd=+dm[1];if(mo<0||mo>11||dd<1||dd>31)continue;
+   const rest=line.slice(1).join(' ');const tm=rest.match(/(\d{1,2})[:.](\d{2})|(\d{1,2})\s*мск/i);const msk=/мск|msk/i.test(rest)||cfg.tz==='msk';
+   let st='';if(tm&&!/весь\s*день/i.test(rest))st=conv(+(tm[1]||tm[3]),tm[2]?+tm[2]:0,msk,y,mo,dd);
+   const note=rest.replace(/весь\s*день/i,'').replace(/(\d{1,2})[:.](\d{2})/,'').replace(/\d{1,2}\s*мск/i,'').trim();
+   out.push({key:(tab.name+'|busy|'+y+'-'+(mo+1)+'-'+dd+'|'+(st||'day')).toLowerCase(),busy:true,title:note?note.charAt(0).toUpperCase()+note.slice(1):'Занято',date:y+'-'+pad(mo+1)+'-'+pad(dd),rep:false,days:[],until:'',start:st,end:addMin(st,+cfg.dur||90),raw:txt});
+  }
+  r=rows.length;break;
+ }
  return out;
 }
 const sgEvId=k=>{let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return'sg'+h.toString(36)+k.length.toString(36)};
@@ -1274,9 +1458,10 @@ async function sgSync(manual){
    const list=sgParse(rows,tab,cfg);if(!list)continue;readTabs++;
    const seen=new Set();
    for(const x of list){const eid=sgEvId(x.key);seen.add(eid);const old=S.items.get(eid);
-    const title=x.grp+' — тренировка '+x.n;const desc='Игроки: '+(x.players.join(', ')||'—')+'\nВ таблице: '+x.raw;
-    if(!old){put({id:eid,kind:'event',src:'sheet',sk:x.key,title,type:'train',date:x.date,start:x.start,end:x.end,rep:false,days:[],until:'',link:cfg.url,desc,ex:[],notes:{},created:Date.now(),updated:Date.now()});changes.push('Новая запись: '+title+' — '+fD(x.date)+(x.start?' '+x.start:''))}
-    else if(old.date!==x.date||old.start!==x.start||old.desc!==desc||old.end!==x.end){if(old.date!==x.date||old.start!==x.start)changes.push('Перенос: '+title+' — '+fD(x.date)+(x.start?' '+x.start:''));put({...old,title,date:x.date,start:x.start,end:x.end,desc,link:cfg.url,updated:Date.now()})}}
+    const title=x.busy?x.title:x.grp+' — тренировка '+x.n;const desc=x.busy?'Занято по таблице записи: '+x.raw:'Игроки: '+(x.players.join(', ')||'—')+'\nВ таблице: '+x.raw;
+    const type=x.busy?'other':'train',rp=!!x.rep,days=x.days||[],until=x.until||'';
+    if(!old){put({id:eid,kind:'event',src:'sheet',sk:x.key,title,type,date:x.date,start:x.start,end:x.end,rep:rp,days,until,link:cfg.url,desc,ex:[],notes:{},created:Date.now(),updated:Date.now()});changes.push((x.busy?'Занято: ':'Новая запись: ')+title+(x.rep?'':' — '+fD(x.date)+(x.start?' '+x.start:'')))}
+    else if(old.date!==x.date||old.start!==x.start||old.desc!==desc||old.end!==x.end||old.title!==title||old.until!==until){if(old.date!==x.date||old.start!==x.start)changes.push('Перенос: '+title+' — '+fD(x.date)+(x.start?' '+x.start:''));put({...old,title,type,date:x.date,start:x.start,end:x.end,rep:rp,days,until,desc,link:cfg.url,updated:Date.now()})}}
    for(const ev of all('event'))if(ev.src==='sheet'&&ev.sk&&ev.sk.startsWith(tab.name.toLowerCase()+'|')&&!seen.has(ev.id)){del(ev.id);changes.push('Запись удалена: '+ev.title+' ('+fD(ev.date)+')')}
   }
   put({...cfg,last:Date.now(),ok:readTabs>0||cfg.ok,err:errs[0]||'',updated:Date.now()});
@@ -1302,8 +1487,84 @@ function signupDialog(){
  });
 }
 
+
+/* ---------- публикация обновления программы для друзей (GitHub API через curl) ---------- */
+const PUB_OWNER='Sociolog93',PUB_NAME='trainer-notebook',PUB_WEB='https://github.com/'+PUB_OWNER+'/'+PUB_NAME,PUB_API='https://api.github.com/repos/'+PUB_OWNER+'/'+PUB_NAME;
+const PUB_PATH='trainer-notebook-github/web-src/index.html';
+const PUB_TOKEN_URL='https://github.com/settings/personal-access-tokens/new?name=Tetrad+trenera+publish&description=%D0%9F%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D1%8F+%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9+%D0%A2%D0%B5%D1%82%D1%80%D0%B0%D0%B4%D0%B8&expires_in=none&contents=write';
+const pubQ=s=>'"'+String(s).replace(/"/g,'')+'"';
+async function pubPaths(){const d=S.desk;const home=(await d.os.homedir()).replace(/[\\/]+$/,'');const win=(await d.os.platform())==='win32';const sep=win?'\\':'/';const dir=home+sep+'TetradTrenera';if(!(await d.fs.exists(dir)))await d.fs.mkdir(dir,{recursive:true});return{dir,sep,win,tok:dir+sep+'github-token.txt',hdr:dir+sep+'.gh-headers.txt',body:dir+sep+'.gh-body.json'}}
+async function pubToken(){try{const P=await pubPaths();return(await S.desk.fs.readFile(P.tok,'utf8')).trim()}catch(_){return''}}
+async function pubApi(P,method,url,body){
+ const d=S.desk;const tok=await pubToken();if(!tok)throw new Error('NOTOKEN');
+ await d.fs.writeFile(P.hdr,'Authorization: Bearer '+tok+'\nAccept: application/vnd.github+json\nX-GitHub-Api-Version: 2022-11-28\nUser-Agent: TetradTrenera\n','utf8');
+ let cmd=(P.win?'curl.exe':'curl')+' -sS -L -w "\\n%{http_code}" -X '+method+' -H @'+pubQ(P.hdr);
+ if(body!==undefined){await d.fs.writeFile(P.body,JSON.stringify(body),'utf8');cmd+=' -H "Content-Type: application/json" --data-binary @'+pubQ(P.body)}
+ cmd+=' '+pubQ(url);
+ let r;try{r=await d.childProcess.exec(cmd,{timeout:180000})}finally{try{await d.fs.writeFile(P.hdr,'','utf8')}catch(_){}}
+ if(r.code!==0)throw new Error('curl: '+(r.stderr||'').trim().slice(0,200));
+ const out=String(r.stdout||'');const nl=out.lastIndexOf('\n');const code=+out.slice(nl+1).trim();const txt=out.slice(0,nl);let j=null;try{j=JSON.parse(txt)}catch(_){}
+ if(code===401)throw new Error('Токен не подошёл или истёк — создайте новый');
+ if(code===403||code===404&&method!=='GET')throw new Error('У токена нет прав на запись в репозиторий '+PUB_NAME+' (нужно Contents: Read and write)');
+ return{code,j};
+}
+const b64utf8=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function pubSource(file){
+ if(file)return await file.text();
+ const r=await fetch(location.href,{cache:'no-store'});if(!r.ok)throw new Error('page');const t=await r.text();
+ if(!/<!DOCTYPE html>/i.test(t)||!t.includes('claude-artifacts-manifest')||!t.includes('</html>'))throw new Error('page');return t;
+}
+const pubHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return(h>>>0).toString(36)+t.length.toString(36)};
+async function pubPerm(auto){const d=S.desk;if(!d||!d.childProcess)throw new Error('Публикация работает только в установленной Тетради в Claude');const st=await d.permissions.state('full-access').catch(()=>'unavailable');if(st==='granted')return;if(auto)throw new Error('Нет разрешения на доступ к компьютеру');const r=await d.permissions.request(['full-access']).catch(()=>({}));if(r['full-access']!=='granted')throw new Error('Без разрешения «полный доступ» Тетрадь не может отправить обновление')}
+async function pubRun(log,file,auto){
+ await pubPerm(auto);const P=await pubPaths();
+ if(!(await pubToken()))throw new Error('NOTOKEN');
+ log('Беру текущую версию Тетради…');let html;try{html=await pubSource(file)}catch(_){throw new Error('Не удалось прочитать страницу Тетради. Нажмите «Опубликовать из файла…» и выберите index.html')}
+ log('Сверяю с GitHub…');const cur=await pubApi(P,'GET',PUB_API+'/contents/'+PUB_PATH+'?ref=main');
+ if(cur.code!==200||!cur.j||!cur.j.sha)throw new Error('Не нашёл файл программы в репозитории (код '+cur.code+')');
+ const b64=b64utf8(html);
+ if(String(cur.j.content||'').replace(/\s/g,'')===b64){ls.set('pubhash',pubHash(html));throw new Error('NOCHANGE')}
+ const tg=await pubApi(P,'GET',PUB_API+'/tags?per_page=100');
+ const tags=(Array.isArray(tg.j)?tg.j:[]).map(t=>t.name).filter(t=>/^v\d+\.\d+\.\d+$/.test(t));
+ const max=tags.map(t=>t.slice(1).split('.').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).pop()||[1,0,0];
+ const ver=max[0]+'.'+max[1]+'.'+(max[2]+1),tag='v'+ver;
+ log('Загружаю версию '+ver+'…');
+ const put=await pubApi(P,'PUT',PUB_API+'/contents/'+PUB_PATH,{message:'Тетрадь тренера '+ver,content:b64,sha:cur.j.sha,branch:'main'});
+ if(put.code!==200&&put.code!==201)throw new Error('GitHub не принял файл (код '+put.code+(put.j&&put.j.message?': '+put.j.message:'')+')');
+ log('Создаю релиз '+tag+'…');
+ const rel=await pubApi(P,'POST',PUB_API+'/releases',{tag_name:tag,target_commitish:(put.j.commit&&put.j.commit.sha)||'main',name:'Тетрадь тренера '+ver,body:'Обновление программы. Установленная программа обновится сама. Новым пользователям — установщик ниже (появится через 5–10 минут).'});
+ if(rel.code!==201)throw new Error('Релиз не создан (код '+rel.code+(rel.j&&rel.j.message?': '+rel.j.message:'')+')');
+ ls.set('pubhash',pubHash(html));ls.set('publast',JSON.stringify({ver,at:Date.now()}));
+ return ver;
+}
+function pubDialog(){
+ const last=(()=>{try{return JSON.parse(ls.get('publast')||'null')}catch(_){return null}})();
+ const can=!!(S.desk&&S.desk.childProcess);
+ modal('<h2>Программа для друзей</h2><p style="color:var(--mute);margin:-6px 0 12px">Кнопка отправляет текущую версию Тетради в репозиторий <a href="'+PUB_WEB+'" target="_blank" rel="noopener">'+PUB_OWNER+'/'+PUB_NAME+'</a>. GitHub за 5–10 минут собирает установщик, и программы у друзей обновляются сами.</p>'+(can?'':'<p style="color:var(--red)">Публикация работает только в установленной Тетради (приложение Claude на компьютере).</p>')+
+  '<div id="ptokbox" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px"></div><label class="chkl"><input type="checkbox" id="pauto">Выпускать обновления автоматически (при запуске Тетради, если версия изменилась)</label><p id="plog" style="font-size:13.5px;margin:6px 0;min-height:20px"></p><p style="font-size:13px;color:var(--mute);margin:0">Опубликованная версия программы: '+(last?esc(last.ver)+' ('+esc(fTs(last.at))+')':'ещё не публиковалась отсюда')+'</p><div class="mact"><button class="btn" id="pfile"'+(can?'':' disabled')+'>Опубликовать из файла…</button><a class="btn" href="'+PUB_WEB+'/actions" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Ход сборки</a><span class="sp"></span><button class="btn" data-x>Закрыть</button><button class="btn p" id="pgo"'+(can?'':' disabled')+'>Опубликовать обновление программы</button></div>',m=>{
+  const q=s=>m.querySelector(s);q('#pauto').checked=ls.get('pubauto')==='1';q('#pauto').onchange=e=>ls.set('pubauto',e.target.checked?'1':'0');
+  q('[data-x]').onclick=closeModal;
+  const tokUI=async(edit)=>{const box=q('#ptokbox');const has=can&&(await S.desk.permissions.state('full-access').catch(()=>''))==='granted'&&!!(await pubToken());
+   if(has&&!edit){box.innerHTML='<span style="color:var(--grn)">✓ Доступ к GitHub настроен</span> <button class="btn" id="ptch" style="min-height:32px;padding:0 10px;margin-left:8px">Заменить токен</button>';box.querySelector('#ptch').onclick=()=>tokUI(true);return}
+   box.innerHTML='<b style="display:block;margin-bottom:4px">Доступ к GitHub (один раз)</b><ol style="margin:0 0 8px;padding-left:18px;font-size:13.5px;color:var(--mute)"><li>Откройте <a href="'+PUB_TOKEN_URL+'" target="_blank" rel="noopener">создание токена на GitHub</a>.</li><li>В «Repository access» выберите <b>Only select repositories → '+PUB_NAME+'</b>, в «Permissions → Contents» — <b>Read and write</b>.</li><li>Нажмите «Generate token», скопируйте его и вставьте сюда.</li></ol><div style="display:flex;gap:6px"><input id="ptok" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px;color:var(--ink)"><button class="btn p" id="ptsave">Сохранить</button></div><small style="color:var(--mute)">Токен хранится только на этом компьютере, в папке TetradTrenera.</small>';
+   box.querySelector('#ptsave').onclick=async()=>{const v=box.querySelector('#ptok').value.trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)){toast('Это не похоже на токен GitHub');return}try{await pubPerm(false);const P=await pubPaths();await S.desk.fs.writeFile(P.tok,v,'utf8');toast('Токен сохранён');tokUI(false)}catch(e){toast(e.message)}};
+  };tokUI(false);
+  const go=async file=>{const b=q('#pgo');b.disabled=true;const lg=q('#plog');lg.style.color='var(--ink)';
+   try{const v=await pubRun(t=>lg.textContent=t,file);lg.textContent='Версия '+v+' отправлена. Установщик появится в Releases через 5–10 минут, программы друзей обновятся сами.';lg.style.color='var(--grn)'}
+   catch(e){const nt=e.message==='NOTOKEN';lg.style.color=e.message==='NOCHANGE'?'var(--mute)':'var(--red)';lg.textContent=e.message==='NOCHANGE'?'Изменений нет — эта версия уже опубликована.':nt?'Сначала сохраните токен доступа к GitHub (выше).':'Ошибка: '+e.message;if(nt)tokUI(true)}
+   b.disabled=false};
+  q('#pgo').onclick=()=>go(null);
+  q('#pfile').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.html,text/html';f.onchange=()=>f.files[0]&&go(f.files[0]);f.click()};
+ });
+}
+async function pubAuto(){
+ if(ls.get('pubauto')!=='1'||!S.desk||!S.desk.childProcess)return;
+ try{if((await S.desk.permissions.state('full-access'))!=='granted')return;const html=await pubSource();if(pubHash(html)===ls.get('pubhash'))return;
+  const v=await pubRun(()=>{},null,true);toast('Опубликована версия программы '+v+' для друзей');S.desk.notification&&S.desk.notification.show({body:'Опубликована версия программы '+v+' — у друзей она обновится сама'}).catch(()=>{})}
+ catch(e){if(e.message!=='NOCHANGE')console.warn('auto publish',e)}
+}
 /* ---------- backup ---------- */
-function backupMenu(e){menu(e.currentTarget,[['Импорт из Evernote (.enex)…',enexDialog],'-',['Скачать резервную копию (.json)',exportAll],['Восстановить из файла…',importAll]])}
+function backupMenu(e){menu(e.currentTarget,[['Импорт из Evernote (.enex)…',enexDialog],'-',['Программа для друзей: опубликовать обновление…',pubDialog],'-',['Скачать резервную копию (.json)',exportAll],['Восстановить из файла…',importAll]])}
 async function exportAll(){if(!S.dl){toast('Скачивание недоступно в этом окне');return}
  const items=[...S.items.values()];const ids=new Set();items.forEach(x=>{for(const m of String(x.html||'').matchAll(/\/_blob\/([A-Za-z0-9_-]+)/g))ids.add(m[1])});
  const media={};let i=0,miss=0;for(const id of ids){i++;toast('Собираю картинки: '+i+' из '+ids.size);try{const r=await fetch('/_blob/'+id);if(!r.ok)throw 0;const b=await r.blob();const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});media[id]={type:b.type,b64:String(d).split(',')[1]}}catch(_){miss++}}
