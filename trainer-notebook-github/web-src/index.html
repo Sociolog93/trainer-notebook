@@ -811,13 +811,13 @@ const ANI={sel:'<path d="M5 3l14 8-6 1.5L10 19z"/>',arrow:'<path d="M5 19 19 5M9
 const ANG=[['Выбор',[['sel','Выбрать и двигать','V']]],['Указатели',[['arrow','Стрелка','A'],['line','Линия','L'],['callout','Выноска с текстом','K'],['num','Номер 1, 2, 3…','N']]],['Фигуры',[['rect','Рамка','R'],['ell','Овал','O']]],['Выделение',[['hl','Маркер','H'],['blur','Скрыть (размытие)','B']]],['Рисование',[['pen','Карандаш','P'],['text','Текст','T']]],['Кадр',[['crop','Обрезать','C']]]];
 const ANT=ANG.flatMap(g=>g[1]);
 const ANC=['#ff2d2d','#ff7a1a','#ffd21f','#22c55e','#2f7de1','#a855f7','#ffffff','#111111'];
-const ANH={sel:'Нажмите на пометку, чтобы выбрать: тяните — переместить, Delete — удалить, цвет и толщина меняются у выбранной',arrow:'Тяните от начала к острию стрелки',line:'Проведите линию',callout:'Нажмите на проблемное место и тяните туда, где должна быть подпись, затем напишите текст и нажмите Enter',num:'Нажимайте по местам — поставятся номера 1, 2, 3…',rect:'Обведите место рамкой',ell:'Обведите место овалом',hl:'Выделите область полупрозрачным маркером',blur:'Выделите то, что нужно скрыть: ники, суммы',pen:'Рисуйте от руки',text:'Нажмите, где нужна подпись, напишите текст и нажмите Enter (Shift+Enter — новая строка)',crop:'Выделите область, которую оставить, — остальное обрежется при сохранении'};
+const ANH={sel:'Нажмите на пометку, чтобы выбрать: тяните — переместить, тяните белые маркеры — изменить размер и концы, +/− — больше/меньше, Delete — удалить',arrow:'Тяните от начала к острию стрелки',line:'Проведите линию',callout:'Нажмите на проблемное место и тяните туда, где должна быть подпись, затем напишите текст и нажмите Enter',num:'Нажимайте по местам — поставятся номера 1, 2, 3…',rect:'Обведите место рамкой',ell:'Обведите место овалом',hl:'Выделите область полупрозрачным маркером',blur:'Выделите то, что нужно скрыть: ники, суммы',pen:'Рисуйте от руки',text:'Нажмите, где нужна подпись, напишите текст и нажмите Enter (Shift+Enter — новая строка)',crop:'Выделите область, которую оставить, — остальное обрежется при сохранении'};
 function annotateOpen(src,onSave){const im=new Image();im.onload=()=>annStart(im,onSave);im.onerror=()=>toast('Не удалось открыть картинку');im.src=src}
 function annStart(im,onSave){
  Object.assign(AN,{im,onSave,objs:[],hist:[],fut:[],tool:ls.get('antool')||'arrow',col:ls.get('ancol')||'#ff2d2d',sz:+(ls.get('ansz')||2),fill:ls.get('anfill')==='1',cur:null,sel:-1,drag:null,zoom:0});
  const W=im.naturalWidth,H=im.naturalHeight;AN.k=Math.max(1,Math.max(W,H)/900);
  const el=$('#ann');
- el.innerHTML='<div class="antop"><b>Разметка скрина</b><div class="angrp"><span>Цвет</span>'+ANC.map(c=>'<button class="ancol" data-c="'+c+'" style="background:'+c+'" title="Цвет" aria-label="Цвет"></button>').join('')+'</div><div class="angrp"><span>Толщина</span><button data-s="1">Тонко</button><button data-s="2">Средне</button><button data-s="3">Толсто</button></div><div class="angrp"><button id="anfill" title="Заливка рамок и овалов">Заливка</button></div><div class="angrp"><button id="anu" title="Отменить (Ctrl+Z)">'+svg('undo')+'</button><button id="anr" title="Повторить (Ctrl+Y)">'+svg('redo')+'</button><button id="andel" title="Удалить выбранную пометку (Delete)">Удалить</button><button id="anx" title="Убрать все пометки">Очистить</button></div><div class="angrp"><span>Масштаб</span><button id="anzo" title="Мельче">−</button><button id="anzf" title="Вписать в окно">Вписать</button><button id="anz1" title="Реальный размер">100%</button><button id="anzi" title="Крупнее">+</button></div><span class="sp"></span><button class="anbtn" id="ancancel">Отмена</button><button class="anbtn p" id="ansave">Сохранить</button></div>'+
+ el.innerHTML='<div class="antop"><b>Разметка скрина</b><div class="angrp"><span>Цвет</span>'+ANC.map(c=>'<button class="ancol" data-c="'+c+'" style="background:'+c+'" title="Цвет" aria-label="Цвет"></button>').join('')+'</div><div class="angrp"><span>Толщина</span><button data-s="1">Тонко</button><button data-s="2">Средне</button><button data-s="3">Толсто</button></div><div class="angrp"><button id="anfill" title="Заливка рамок и овалов">Заливка</button></div><div class="angrp"><button id="anu" title="Отменить (Ctrl+Z)">'+svg('undo')+'</button><button id="anr" title="Повторить (Ctrl+Y)">'+svg('redo')+'</button><button id="andel" title="Удалить выбранную пометку (Delete)">Удалить</button></div><div class="angrp"><span>Размер пометки</span><button id="ansm" title="Уменьшить выбранную (−)">Меньше</button><button id="anbg" title="Увеличить выбранную (+)">Больше</button><button id="anx" title="Убрать все пометки">Очистить</button></div><div class="angrp"><span>Масштаб</span><button id="anzo" title="Мельче">−</button><button id="anzf" title="Вписать в окно">Вписать</button><button id="anz1" title="Реальный размер">100%</button><button id="anzi" title="Крупнее">+</button></div><span class="sp"></span><button class="anbtn" id="ancancel">Отмена</button><button class="anbtn p" id="ansave">Сохранить</button></div>'+
   '<div class="anside">'+ANG.map(([g,ts])=>'<h5>'+g+'</h5>'+ts.map(([k,l,h])=>'<button data-t="'+k+'" title="'+l+' ('+h+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ANI[k]+'</svg>'+l+'<kbd>'+h+'</kbd></button>').join('')).join('')+'</div><div class="anhint" id="anhint"></div><div class="anwrap" id="anwrap"><canvas id="anc"></canvas></div>';
  const c=$('#anc');c.width=W;c.height=H;AN.c=c;AN.g=c.getContext('2d');
  el.hidden=false;annFit();annUI();annDraw();
@@ -825,7 +825,7 @@ function annStart(im,onSave){
  q('.anside').onclick=e=>{const b=e.target.closest('[data-t]');if(b){AN.tool=b.dataset.t;ls.set('antool',AN.tool);if(AN.tool!=='sel')AN.sel=-1;annUI();annDraw()}};
  q('.antop').onclick=e=>{const c2=e.target.closest('[data-c]');if(c2){AN.col=c2.dataset.c;ls.set('ancol',AN.col);annApplySel({c:AN.col});annUI()}const sz=e.target.closest('[data-s]');if(sz){AN.sz=+sz.dataset.s;ls.set('ansz',AN.sz);annApplySel({sz:AN.sz});annUI()}};
  q('#anfill').onclick=()=>{AN.fill=!AN.fill;ls.set('anfill',AN.fill?'1':'0');annApplySel({fill:AN.fill});annUI()};
- q('#anu').onclick=annUndo;q('#anr').onclick=annRedo;q('#andel').onclick=annDelSel;
+ q('#anu').onclick=annUndo;q('#anr').onclick=annRedo;q('#andel').onclick=annDelSel;q('#ansm').onclick=()=>annScaleSel(1/1.15);q('#anbg').onclick=()=>annScaleSel(1.15);
  q('#anx').onclick=()=>{if(!AN.objs.length)return;annPush();AN.objs=[];AN.sel=-1;annDraw()};
  q('#anzo').onclick=()=>annZoom(1/1.25);q('#anzi').onclick=()=>annZoom(1.25);q('#anzf').onclick=()=>{annFit()};q('#anz1').onclick=()=>{AN.zoom=1;annApplyZoom()};
  q('#ancancel').onclick=annClose;q('#ansave').onclick=annSave;
@@ -845,6 +845,33 @@ function annUndo(){if(!AN.hist.length)return;AN.fut.push(JSON.stringify(AN.objs)
 function annRedo(){if(!AN.fut.length)return;AN.hist.push(JSON.stringify(AN.objs));AN.objs=JSON.parse(AN.fut.pop());AN.sel=-1;annDraw()}
 function annDelSel(){if(AN.sel<0)return;annPush();AN.objs.splice(AN.sel,1);AN.sel=-1;annDraw()}
 function annApplySel(ch){const o=AN.objs[AN.sel];if(!o)return;annPush();if(ch.c)o.c=ch.c;if(ch.sz){o.w=annLW(ch.sz);if(o.t==='num')o.r=[0,13,17,23][ch.sz]*AN.k;if(o.f)o.f=[0,18,26,38][ch.sz]*AN.k}if('fill'in ch&&(o.t==='rect'||o.t==='ell'))o.fill=ch.fill;annDraw()}
+
+function annHandles(o){if(!o)return[];
+ if(o.t==='arrow'||o.t==='line')return[['p1',o.x1,o.y1],['p2',o.x2,o.y2]];
+ if(['rect','ell','hl','blur','crop'].includes(o.t)){const x1=Math.min(o.x1,o.x2),x2=Math.max(o.x1,o.x2),y1=Math.min(o.y1,o.y2),y2=Math.max(o.y1,o.y2);return[['tl',x1,y1],['tr',x2,y1],['bl',x1,y2],['br',x2,y2]]}
+ if(o.t==='num')return[['r',o.x+o.r,o.y]];
+ if(o.t==='text'){const b=annBox(o);return[['f',b[2],b[3]]]}
+ if(o.t==='callout'){const b=annCallBox(o);return[['p1',o.x1,o.y1],['f',b[2],b[3]]]}
+ if(o.t==='pen'){const b=annBox(o);return[['pen',b[2],b[3]]]}
+ return[]}
+function annHandleAt(p){if(AN.sel<0)return null;const hs=annHandles(AN.objs[AN.sel]);const rr=9/AN.zoom;for(const h of hs)if(Math.abs(p.x-h[1])<=rr&&Math.abs(p.y-h[2])<=rr)return h[0];return null}
+function annNorm(o){const x1=Math.min(o.x1,o.x2),x2=Math.max(o.x1,o.x2),y1=Math.min(o.y1,o.y2),y2=Math.max(o.y1,o.y2);o.x1=x1;o.x2=x2;o.y1=y1;o.y2=y2}
+function annResize(o,h,p,orig){
+ const minF=8*AN.k;
+ if(h==='p1'){o.x1=p.x;o.y1=p.y}else if(h==='p2'){o.x2=p.x;o.y2=p.y}
+ else if(h==='tl'){o.x1=p.x;o.y1=p.y}else if(h==='tr'){o.x2=p.x;o.y1=p.y}else if(h==='bl'){o.x1=p.x;o.y2=p.y}else if(h==='br'){o.x2=p.x;o.y2=p.y}
+ else if(h==='r'){o.r=Math.max(6*AN.k,Math.hypot(p.x-o.x,p.y-o.y))}
+ else if(h==='f'){const b0=o.t==='text'?orig.x:orig.x2;const ob=o.t==='text'?annBox(orig):annCallBox(orig);const w0=Math.max(10,ob[2]-b0);o.f=Math.max(minF,orig.f*Math.max(.2,(p.x-b0)/w0))}
+ else if(h==='pen'){const b=annBox(orig);const sx=Math.max(.05,(p.x-b[0])/Math.max(1,b[2]-b[0])),sy=Math.max(.05,(p.y-b[1])/Math.max(1,b[3]-b[1]));o.pts=orig.pts.map(([x,y])=>[b[0]+(x-b[0])*sx,b[1]+(y-b[1])*sy])}
+}
+function annScaleSel(f){const o=AN.objs[AN.sel];if(!o){toast('Сначала выберите пометку');return}annPush();const b=annBox(o);const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;const S2=(v,c)=>c+(v-c)*f;
+ if('x1'in o&&o.t!=='callout'){o.x1=S2(o.x1,cx);o.x2=S2(o.x2,cx);o.y1=S2(o.y1,cy);o.y2=S2(o.y2,cy)}
+ if(o.t==='callout'){o.f=Math.max(8*AN.k,(o.f||20)*f)}
+ if(o.t==='num')o.r=Math.max(6*AN.k,o.r*f);
+ if(o.t==='text'){o.f=Math.max(8*AN.k,o.f*f)}
+ if(o.t==='pen')o.pts=o.pts.map(([x,y])=>[S2(x,cx),S2(y,cy)]);
+ if(o.t==='arrow'||o.t==='line')o.w=Math.max(1,o.w*Math.sqrt(f));
+ annDraw()}
 function annPt(e){const r=AN.c.getBoundingClientRect();return{x:(e.clientX-r.left)*AN.c.width/r.width,y:(e.clientY-r.top)*AN.c.height/r.height}}
 function annBox(o){
  if(o.t==='num')return[o.x-o.r,o.y-o.r,o.x+o.r,o.y+o.r];
@@ -857,29 +884,34 @@ function annHit(p){const pad=8*AN.k;for(let i=AN.objs.length-1;i>=0;i--){const b
 function annMoveObj(o,dx,dy){['x','x1','x2'].forEach(k=>{if(k in o)o[k]+=dx});['y','y1','y2'].forEach(k=>{if(k in o)o[k]+=dy});if(o.pts)o.pts=o.pts.map(([x,y])=>[x+dx,y+dy])}
 function annDown(e){
  const p=annPt(e);
+ const hd=annHandleAt(p);if(hd){annPush();AN.hdrag={h:hd,orig:JSON.parse(JSON.stringify(AN.objs[AN.sel]))};AN.c.setPointerCapture(e.pointerId);return}
+ if(AN.tool!=='sel'&&AN.sel>=0){AN.sel=-1}
  if(AN.tool==='sel'){AN.sel=annHit(p);if(AN.sel>=0){annPush();AN.drag={x:p.x,y:p.y,moved:false};AN.c.setPointerCapture(e.pointerId)}annDraw();return}
  if(AN.tool==='text'){annText(e,p,null);return}
- if(AN.tool==='num'){annPush();AN.objs.push({t:'num',x:p.x,y:p.y,n:AN.objs.filter(o=>o.t==='num').reduce((m,o)=>Math.max(m,o.n),0)+1,c:AN.col,r:[0,13,17,23][AN.sz]*AN.k});annDraw();return}
+ if(AN.tool==='num'){annPush();AN.sel=AN.objs.length;AN.objs.push({t:'num',x:p.x,y:p.y,n:AN.objs.filter(o=>o.t==='num').reduce((m,o)=>Math.max(m,o.n),0)+1,c:AN.col,r:[0,13,17,23][AN.sz]*AN.k});annDraw();return}
  AN.c.setPointerCapture(e.pointerId);
  AN.cur={t:AN.tool,x1:p.x,y1:p.y,x2:p.x,y2:p.y,c:AN.col,w:annLW(AN.sz),fill:AN.fill,pts:[[p.x,p.y]]};
 }
 function annMove(e){const p=annPt(e);
+ if(AN.hdrag&&AN.sel>=0){annResize(AN.objs[AN.sel],AN.hdrag.h,p,AN.hdrag.orig);annDraw();return}
+ if(!AN.drag&&!AN.cur&&AN.sel>=0){const hh=annHandleAt(p);if(hh){AN.c.style.cursor=hh==='p1'||hh==='p2'?'move':'nwse-resize';return}else AN.c.style.cursor=AN.tool==='sel'?'default':AN.tool==='text'?'text':'crosshair'}
  if(AN.drag&&AN.sel>=0){const o=AN.objs[AN.sel];annMoveObj(o,p.x-AN.drag.x,p.y-AN.drag.y);AN.drag.x=p.x;AN.drag.y=p.y;AN.drag.moved=true;annDraw();return}
  if(AN.tool==='sel'&&!AN.drag){AN.c.style.cursor=annHit(p)>=0?'move':'default'}
  if(!AN.cur)return;AN.cur.x2=p.x;AN.cur.y2=p.y;if(AN.cur.t==='pen')AN.cur.pts.push([p.x,p.y]);annDraw()}
 function annUp(e){
+ if(AN.hdrag){const o=AN.objs[AN.sel];if(o&&['rect','ell','hl','blur','crop'].includes(o.t))annNorm(o);AN.hdrag=null;annDraw();return}
  if(AN.drag){if(!AN.drag.moved)AN.hist.pop();AN.drag=null;return}
  const o=AN.cur;if(!o)return;AN.cur=null;
  const big=Math.hypot(o.x2-o.x1,o.y2-o.y1)>4*AN.k||o.t==='pen'&&o.pts.length>2;
  if(o.t==='callout'){if(!big){o.x2=o.x1+60*AN.k;o.y2=o.y1-50*AN.k}const r=AN.c.getBoundingClientRect();annText({clientX:r.left+o.x2*r.width/AN.c.width,clientY:r.top+o.y2*r.height/AN.c.height},null,o);annDraw();return}
- if(big){annPush();if(o.t==='crop')AN.objs=AN.objs.filter(x=>x.t!=='crop');if(o.t!=='pen')delete o.pts;AN.objs.push(o)}
+ if(big){annPush();if(o.t==='crop')AN.objs=AN.objs.filter(x=>x.t!=='crop');if(o.t!=='pen')delete o.pts;AN.objs.push(o);AN.sel=AN.objs.length-1}
  annDraw()}
 function annText(e,p,call){
  const inp=document.createElement('div');inp.id='antext';inp.contentEditable='true';
  inp.style.left=Math.min(innerWidth-200,e.clientX)+'px';inp.style.top=Math.max(8,e.clientY-14)+'px';document.body.appendChild(inp);setTimeout(()=>inp.focus(),0);
  if(call){AN.pend=call;annDraw()}
  let fin=false;const done=()=>{if(fin)return;fin=true;const t=inp.innerText.replace(/\n+$/,'').trim();inp.remove();AN.pend=null;
-  if(t){annPush();const f=[0,18,26,38][AN.sz]*AN.k;if(call)AN.objs.push({...call,s:t,f,pts:undefined});else AN.objs.push({t:'text',x:p.x,y:p.y,s:t,c:AN.col,f})}annDraw()};
+  if(t){annPush();const f=[0,18,26,38][AN.sz]*AN.k;if(call)AN.objs.push({...call,s:t,f,pts:undefined});else AN.objs.push({t:'text',x:p.x,y:p.y,s:t,c:AN.col,f});AN.sel=AN.objs.length-1}annDraw()};
  inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();done()}if(ev.key==='Escape'){fin=true;inp.remove();AN.pend=null;annDraw()}};
  inp.onblur=done;
 }
@@ -908,12 +940,13 @@ function annDrawObj(g,o,crop){
 function annDraw(forExport){const g=AN.g;g.clearRect(0,0,AN.c.width,AN.c.height);g.drawImage(AN.im,0,0);
  const list=AN.objs.concat(AN.cur&&AN.cur.t!=='callout'?[AN.cur]:[]).concat(AN.pend?[{...AN.pend,s:''}]:[]).concat(AN.cur&&AN.cur.t==='callout'?[{...AN.cur,s:''}]:[]);
  list.filter(o=>o.t==='blur').forEach(o=>annDrawObj(g,o));list.filter(o=>o.t!=='blur'&&o.t!=='crop').forEach(o=>annDrawObj(g,o));if(!forExport)list.filter(o=>o.t==='crop').forEach(o=>annDrawObj(g,o));
- if(!forExport&&AN.sel>=0&&AN.objs[AN.sel]){const b=annBox(AN.objs[AN.sel]),pd=6*AN.k;g.save();g.strokeStyle='#2f7de1';g.lineWidth=2*AN.k;g.setLineDash([6*AN.k,4*AN.k]);g.strokeRect(b[0]-pd,b[1]-pd,b[2]-b[0]+pd*2,b[3]-b[1]+pd*2);g.restore()}}
+ if(!forExport&&AN.sel>=0&&AN.objs[AN.sel]){const b=annBox(AN.objs[AN.sel]),pd=6*AN.k;g.save();g.strokeStyle='#2f7de1';g.lineWidth=2*AN.k;g.setLineDash([6*AN.k,4*AN.k]);g.strokeRect(b[0]-pd,b[1]-pd,b[2]-b[0]+pd*2,b[3]-b[1]+pd*2);g.setLineDash([]);const hs=7/AN.zoom;annHandles(AN.objs[AN.sel]).forEach(([,hx,hy])=>{g.fillStyle='#fff';g.strokeStyle='#2f7de1';g.lineWidth=2/AN.zoom;g.fillRect(hx-hs,hy-hs,hs*2,hs*2);g.strokeRect(hx-hs,hy-hs,hs*2,hs*2)});g.restore()}}
 function annKey(e){if($('#ann').hidden)return;if(e.target&&e.target.id==='antext')return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(mod&&(k==='z'||k==='я')){e.preventDefault();e.stopPropagation();e.shiftKey?annRedo():annUndo();return}
  if(mod&&(k==='y'||k==='н')){e.preventDefault();e.stopPropagation();annRedo();return}
  if(mod&&(k==='s'||k==='ы')){e.preventDefault();e.stopPropagation();annSave();return}
  if(e.key==='Delete'||e.key==='Backspace'){if(AN.sel>=0){e.preventDefault();annDelSel()}return}
+ if(!mod&&(e.key==='+'||e.key==='='||e.key==='-'||e.key==='_')&&AN.sel>=0){e.preventDefault();annScaleSel(e.key==='-'||e.key==='_'?1/1.15:1.15);return}
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(AN.sel>=0){AN.sel=-1;annDraw()}else annClose();return}
  const RU={'м':'v','ф':'a','д':'l','л':'k','т':'n','к':'r','щ':'o','р':'h','и':'b','з':'p','е':'t','с':'c'};
  if(!mod&&!e.altKey){const kk=RU[k]||k;const t=ANT.find(x=>x[2].toLowerCase()===kk);if(t){AN.tool=t[0];ls.set('antool',AN.tool);if(AN.tool!=='sel')AN.sel=-1;annUI();annDraw();e.preventDefault()}}}
