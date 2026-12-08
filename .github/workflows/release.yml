@@ -1,8 +1,14 @@
 name: Сборка и выпуск
 
 on:
+  push:
+    tags: ['v*']
   release:
     types: [published]
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,22 +22,30 @@ jobs:
   windows:
     runs-on: windows-latest
     env:
-      TAG: ${{ github.event.release.tag_name }}
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - name: Версия из тега релиза
-        shell: bash
+      - name: Уже собрано?
+        id: chk
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" --json assets -q '.assets[].name' 2>/dev/null | grep -q 'latest.yml'; then echo skip=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.chk.outputs.skip != '1'
+        run: npm install --no-audit --no-fund
+      - if: steps.chk.outputs.skip != '1'
+        name: Версия из тега
         run: npm version "${TAG#v}" --no-git-tag-version --allow-same-version
-      - run: npm run web
-      - name: Собрать установщик
+      - if: steps.chk.outputs.skip != '1'
+        run: npm run web
+      - if: steps.chk.outputs.skip != '1'
+        name: Собрать установщик
         run: npx electron-builder --win nsis --x64 --publish never -c.publish.owner=${{ github.repository_owner }} -c.publish.repo=${{ github.event.repository.name }}
-      - name: Приложить установщик к релизу
-        shell: bash
+      - if: steps.chk.outputs.skip != '1'
+        name: Выложить в релиз
         run: |
           ls -la dist
+          gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create "$TAG" --repo "${{ github.repository }}" --title "Тетрадь тренера ${TAG#v}" --notes "Обновление программы. Установленная программа обновится сама. Новым пользователям — установщик ниже."
           gh release upload "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --clobber --repo "${{ github.repository }}"
