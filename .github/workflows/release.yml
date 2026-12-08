@@ -1,0 +1,36 @@
+name: Сборка и выпуск
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: trainer-notebook-github
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Версия из тега релиза
+        shell: bash
+        run: npm version "${TAG#v}" --no-git-tag-version --allow-same-version
+      - run: npm run web
+      - name: Собрать установщик
+        run: npx electron-builder --win nsis --x64 --publish never -c.publish.owner=${{ github.repository_owner }} -c.publish.repo=${{ github.event.repository.name }}
+      - name: Приложить установщик к релизу
+        shell: bash
+        run: |
+          ls -la dist
+          gh release upload "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --clobber --repo "${{ github.repository }}"
