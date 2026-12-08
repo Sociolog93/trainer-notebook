@@ -117,7 +117,10 @@ function setupUpdater() {
   updater.on('error', (e) => { if (updater.__manual) send({ state: 'error', manual: true, message: String(e && e.message || e).slice(0, 160) }); updater.__manual = false; });
   updater.on('update-not-available', () => { if (updater.__manual) send({ state: 'none', manual: true }); updater.__manual = false; });
   setTimeout(() => checkUpdates(false), 4000);
-  setInterval(() => checkUpdates(false), 4 * 60 * 60 * 1000);
+  setInterval(() => checkUpdates(false), 30 * 60 * 1000);
+  // проверка при возвращении к окну программы, не чаще раза в 5 минут
+  let lastFocus = Date.now();
+  win.on('focus', () => { if (Date.now() - lastFocus > 5 * 60 * 1000) { lastFocus = Date.now(); checkUpdates(false); } });
 }
 function checkUpdates(manual) {
   if (!updater) { if (manual) send({ state: 'error', manual: true, message: 'обновления работают только в установленной программе' }); return; }
