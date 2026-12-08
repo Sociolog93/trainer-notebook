@@ -1,0 +1,57 @@
+{
+  "name": "trainer-notebook",
+  "productName": "Тетрадь тренера",
+  "version": "1.0.0",
+  "description": "Тетрадь тренера — блокноты, конспекты, задачи и расписание тренировок",
+  "author": "ITC Poker Team",
+  "main": "main.js",
+  "scripts": {
+    "web": "node scripts/prepare-web.js",
+    "start": "npm run web && electron .",
+    "dist": "npm run web && electron-builder --win nsis --publish never",
+    "release": "npm run web && electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "html2pdf.js": "0.10.1",
+    "jszip": "3.10.1"
+  },
+  "build": {
+    "appId": "team.itc.trainernotebook",
+    "productName": "Тетрадь тренера",
+    "executableName": "TetradTrenera",
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Tetrad-trenera-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Тетрадь тренера",
+      "runAfterFinish": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "YOUR_GITHUB_LOGIN",
+      "repo": "trainer-notebook",
+      "releaseType": "release"
+    }
+  }
+}
